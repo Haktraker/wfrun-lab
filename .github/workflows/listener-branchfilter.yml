@@ -1,0 +1,22 @@
+name: Listener branchfilter
+on:
+  workflow_run:
+    workflows: ["Test and Release Main"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          WR_NAME: ${{ github.event.workflow_run.name }}
+          WR_PATH: ${{ github.event.workflow_run.path }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WR_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_CONC: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          echo "TRIGGER name=$WR_NAME path=$WR_PATH event=$WR_EVENT repo=$WR_REPO branch=$WR_BRANCH sha=$WR_SHA conclusion=$WR_CONC"

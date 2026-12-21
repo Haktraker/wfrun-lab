@@ -1,0 +1,9 @@
+name: Test and Release Main
+on:
+  push:
+    branches: [main]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "real main workflow"
