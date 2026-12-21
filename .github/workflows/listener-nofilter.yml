@@ -1,22 +1,33 @@
+# Mirrors chromaui/chromatic-e2e .github/workflows/release.yml (trigger, permissions, gate, checkout, install)
 name: Listener nofilter
 on:
   workflow_run:
     workflows: ["Test and Release Main"]
     types: [completed]
-
 permissions:
-  contents: read
+  id-token: write
+  contents: write
+  pull-requests: write
+  issues: read
 jobs:
-  show:
+  release-stable:
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.name == 'Test and Release Main' && github.repository == 'ahmedxmahmoud2/wfrun-lab'
     steps:
       - env:
-          WR_NAME: ${{ github.event.workflow_run.name }}
           WR_PATH: ${{ github.event.workflow_run.path }}
           WR_EVENT: ${{ github.event.workflow_run.event }}
           WR_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
-          WR_BRANCH: ${{ github.event.workflow_run.head_branch }}
           WR_SHA: ${{ github.event.workflow_run.head_sha }}
-          WR_CONC: ${{ github.event.workflow_run.conclusion }}
-        run: |
-          echo "TRIGGER name=$WR_NAME path=$WR_PATH event=$WR_EVENT repo=$WR_REPO branch=$WR_BRANCH sha=$WR_SHA conclusion=$WR_CONC"
+        run: echo "TRIGGER path=$WR_PATH event=$WR_EVENT repo=$WR_REPO sha=$WR_SHA"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+      - name: Install Dependencies
+        run: pnpm install
