@@ -1,4 +1,4 @@
-name: PR Checks
+name: Test and Release Main
 on: pull_request
 jobs:
   t:
