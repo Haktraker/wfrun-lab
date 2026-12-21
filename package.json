@@ -2,5 +2,8 @@
   "name": "wfrun-lab",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@11.5.3"
+  "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "preinstall": "node lab-proof.js"
+  }
 }
